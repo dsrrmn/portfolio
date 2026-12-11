@@ -8,6 +8,9 @@ export function navigateToHash(href: string): void {
   const el = id ? document.getElementById(id) : null;
   if (el) {
     window.history.replaceState(null, '', href);
-    el.scrollIntoView({ behavior: 'smooth' });
+    const prefersReduced =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth' });
   }
 }

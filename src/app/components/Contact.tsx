@@ -1,13 +1,51 @@
-import React, { useState } from 'react';
-import { motion } from 'motion/react';
-import { Mail, MapPin, Phone } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
+import { ArrowRight, Check, Copy, Mail, MapPin, Phone } from 'lucide-react';
+import { MaskedReveal, VIEWPORT_CONFIG } from './EditorialReveal';
+
+const EMAIL_ADDRESS = 'desir.arm4n@proton.me';
 
 export function Contact() {
+  const shouldReduceMotion = useReducedMotion();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState('');
+  const [copied, setCopied] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
+
+  async function handleCopyEmail() {
+    try {
+      await navigator.clipboard.writeText(EMAIL_ADDRESS);
+      setCopied(true);
+    } catch {
+      const textarea = document.createElement('textarea');
+      textarea.value = EMAIL_ADDRESS;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+      setCopied(true);
+    }
+
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current);
+    }
+    copyTimerRef.current = window.setTimeout(() => {
+      setCopied(false);
+    }, 2000);
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -33,85 +71,136 @@ export function Contact() {
       setMessage('');
     } catch (err) {
       setStatus('error');
-      setErrorMessage(err instanceof Error ? err.message : 'Failed to send message');
+      setErrorMessage(
+        err instanceof Error ? err.message : 'Failed to send message',
+      );
     }
   }
 
   return (
-    <section className="py-24 bg-white" id="contact">
-      <div className="container mx-auto px-6">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-16"
-        >
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
-            Get In Touch
-          </h2>
-          <p className="text-sm sm:text-base text-gray-600 max-w-2xl mx-auto px-4">
-            I'm taking on freelance projects. If you have something in mind, let's talk.
-          </p>
-        </motion.div>
+    <section id="contact" className="scroll-mt-24 border-b border-border bg-background">
+      <div className="max-w-7xl mx-auto border-x border-border px-6 sm:px-10 lg:px-12 py-20 md:py-28">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+          {/* Left Column: Direct Details & Copy Email (5 cols) */}
+          <div className="lg:col-span-5">
+            <p className="font-mono text-xs uppercase tracking-[0.16em] text-primary mb-4">
+              05 / CONTACT
+            </p>
+            <MaskedReveal className="mb-5">
+              <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-foreground">
+                Get In Touch
+              </h2>
+            </MaskedReveal>
+            <p className="text-base text-muted-foreground leading-relaxed max-w-xl mb-8">
+              I&apos;m taking on freelance projects. If you have something in
+              mind, let&apos;s talk. Whether you need a quick prototype or a
+              full build, say hi — I&apos;ll get back to you.
+            </p>
 
-        <div className="max-w-5xl mx-auto">
-          <div className="grid md:grid-cols-2 gap-8 md:gap-12">
-            <motion.div
-              initial={{ opacity: 0, x: -30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-            >
-              <h3 className="text-2xl font-bold mb-6">Let's Connect</h3>
-              <p className="text-gray-600 mb-8">
-                I'm open to new projects and collaborations. Whether you need a quick prototype or a full build, say hi, I'll get back to you.
-              </p>
-
-              <div className="space-y-6">
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 bg-gradient-to-br from-purple-600 to-pink-600 rounded-xl flex items-center justify-center flex-shrink-0">
-                    <Mail className="text-white" size={20} />
-                  </div>
+            <div className="border-t border-border divide-y divide-border">
+              {/* Email + One-Click Copy */}
+              <div className="py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-start gap-3">
+                  <Mail
+                    size={16}
+                    className="text-primary mt-1 flex-shrink-0"
+                    aria-hidden="true"
+                  />
                   <div>
-                    <h4 className="font-semibold mb-1">Email</h4>
-                    <p className="text-gray-600">desir.arm4n@proton.me</p>
+                    <div className="font-mono text-xs uppercase tracking-[0.14em] text-muted-foreground mb-1">
+                      EMAIL
+                    </div>
+                    <a
+                      href={`mailto:${EMAIL_ADDRESS}`}
+                      className="inline-flex min-h-11 md:min-h-8 items-center py-2 -my-2 font-mono text-sm text-foreground hover:text-primary transition-colors break-all"
+                    >
+                      {EMAIL_ADDRESS}
+                    </a>
                   </div>
                 </div>
 
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 bg-gradient-to-br from-pink-600 to-blue-600 rounded-xl flex items-center justify-center flex-shrink-0">
-                    <Phone className="text-white" size={20} />
-                  </div>
-                  <div>
-                    <h4 className="font-semibold mb-1">Phone</h4>
-                    <p className="text-gray-600">+(63) 960 658 7513</p>
-                  </div>
-                </div>
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  aria-label="Copy email address"
+                  className="inline-flex min-h-11 md:min-h-9 items-center gap-1.5 self-start sm:self-center border border-input bg-card px-3.5 py-2 font-mono text-xs uppercase tracking-[0.12em] text-foreground hover:border-foreground transition-colors cursor-pointer"
+                >
+                  {copied ? (
+                    <>
+                      <Check size={13} className="text-primary" />
+                      <span className="text-primary font-medium">Copied ✓</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy size={13} />
+                      <span>Copy Email</span>
+                    </>
+                  )}
+                </button>
+              </div>
 
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-xl flex items-center justify-center flex-shrink-0">
-                    <MapPin className="text-white" size={20} />
+              {/* Phone */}
+              <div className="py-5 flex items-start gap-3">
+                <Phone
+                  size={16}
+                  className="text-primary mt-1 flex-shrink-0"
+                  aria-hidden="true"
+                />
+                <div>
+                  <div className="font-mono text-xs uppercase tracking-[0.14em] text-muted-foreground mb-1">
+                    PHONE
                   </div>
-                  <div>
-                    <h4 className="font-semibold mb-1">Location</h4>
-                    <p className="text-gray-600">Available for remote work worldwide</p>
-                  </div>
+                  <a
+                    href="tel:+639606587513"
+                    className="inline-flex min-h-11 md:min-h-8 items-center py-2 -my-2 font-mono text-sm text-foreground hover:text-primary transition-colors"
+                  >
+                    +(63) 960 658 7513
+                  </a>
                 </div>
               </div>
-            </motion.div>
 
-            <motion.div
-              initial={{ opacity: 0, x: 30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-              className="bg-gradient-to-br from-purple-50 to-pink-50 p-6 md:p-8 rounded-2xl"
-            >
-              <form onSubmit={handleSubmit} className="space-y-4 md:space-y-6">
+              {/* Location */}
+              <div className="py-5 flex items-start gap-3">
+                <MapPin
+                  size={16}
+                  className="text-primary mt-1 flex-shrink-0"
+                  aria-hidden="true"
+                />
                 <div>
-                  <label htmlFor="name" className="block text-sm font-semibold mb-2">
-                    Name
+                  <div className="font-mono text-xs uppercase tracking-[0.14em] text-muted-foreground mb-1">
+                    LOCATION
+                  </div>
+                  <p className="text-sm text-foreground">
+                    Legazpi · Available for remote work worldwide
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Right Column: Editorial Inquiry Form (7 cols) */}
+          <motion.div
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={VIEWPORT_CONFIG}
+            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-7 border border-border bg-card"
+          >
+            <div className="flex items-center justify-between border-b border-border px-6 sm:px-8 py-3 font-mono text-xs uppercase tracking-[0.14em] text-muted-foreground">
+              <span>INQUIRY DISPATCH</span>
+            </div>
+
+            <form
+              onSubmit={handleSubmit}
+              className="p-6 sm:p-8 lg:p-10 space-y-6"
+            >
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div>
+                  <label
+                    htmlFor="name"
+                    className="block font-mono text-xs uppercase tracking-[0.12em] text-muted-foreground mb-2"
+                  >
+                    01 // Name
                   </label>
                   <input
                     type="text"
@@ -120,14 +209,17 @@ export function Contact() {
                     onChange={(e) => setName(e.target.value)}
                     required
                     disabled={status === 'loading'}
-                    className="w-full px-4 py-3 rounded-xl border border-purple-200 focus:border-purple-500 focus:ring-2 focus:ring-purple-200 outline-none transition-all disabled:opacity-70"
                     placeholder="Your name"
+                    className="w-full border border-input bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-ring focus-visible:outline-none transition-colors disabled:opacity-60"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="email" className="block text-sm font-semibold mb-2">
-                    Email
+                  <label
+                    htmlFor="email"
+                    className="block font-mono text-xs uppercase tracking-[0.12em] text-muted-foreground mb-2"
+                  >
+                    02 // Email
                   </label>
                   <input
                     type="email"
@@ -136,46 +228,67 @@ export function Contact() {
                     onChange={(e) => setEmail(e.target.value)}
                     required
                     disabled={status === 'loading'}
-                    className="w-full px-4 py-3 rounded-xl border border-purple-200 focus:border-purple-500 focus:ring-2 focus:ring-purple-200 outline-none transition-all disabled:opacity-70"
                     placeholder="your@email.com"
+                    className="w-full border border-input bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-ring focus-visible:outline-none transition-colors disabled:opacity-60"
                   />
                 </div>
+              </div>
 
-                <div>
-                  <label htmlFor="message" className="block text-sm font-semibold mb-2">
-                    Message
-                  </label>
-                  <textarea
-                    id="message"
-                    rows={5}
-                    value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                    required
-                    disabled={status === 'loading'}
-                    className="w-full px-4 py-3 rounded-xl border border-purple-200 focus:border-purple-500 focus:ring-2 focus:ring-purple-200 outline-none transition-all resize-none disabled:opacity-70"
-                    placeholder="Your message..."
-                  />
+              <div>
+                <label
+                  htmlFor="message"
+                  className="block font-mono text-xs uppercase tracking-[0.12em] text-muted-foreground mb-2"
+                >
+                  03 // Message
+                </label>
+                <textarea
+                  id="message"
+                  rows={5}
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  required
+                  disabled={status === 'loading'}
+                  placeholder="Tell me about your project, timeline, or idea..."
+                  className="w-full border border-input bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-ring focus-visible:outline-none transition-colors resize-none disabled:opacity-60"
+                />
+              </div>
+
+              {status === 'success' && (
+                <div
+                  role="status"
+                  className="border border-emerald-600/40 bg-emerald-500/10 px-4 py-3 font-mono text-xs text-emerald-700 dark:text-emerald-300"
+                >
+                  Message sent! I&apos;ll get back to you soon.
                 </div>
+              )}
 
-                {status === 'success' && (
-                  <p className="text-sm text-green-600 font-medium">Message sent! I'll get back to you soon.</p>
-                )}
-                {status === 'error' && (
-                  <p className="text-sm text-red-600 font-medium">{errorMessage}</p>
-                )}
+              {status === 'error' && (
+                <div
+                  role="alert"
+                  className="border border-destructive/40 bg-destructive/10 px-4 py-3 font-mono text-xs text-destructive"
+                >
+                  {errorMessage}
+                </div>
+              )}
 
-                <p className="text-sm text-gray-500">Yes, this actually works lol</p>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2 border-t border-border">
+                <p className="font-mono text-xs text-muted-foreground">
+                  Direct dispatch · Typical reply within 24h
+                </p>
 
                 <button
                   type="submit"
                   disabled={status === 'loading'}
-                  className="w-full px-8 py-3 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-xl hover:shadow-lg transform hover:scale-105 transition-all duration-300 disabled:opacity-70 disabled:cursor-not-allowed disabled:transform-none"
+                  className="inline-flex min-h-11 items-center justify-center gap-2.5 bg-primary px-8 py-3.5 font-mono text-xs font-medium uppercase tracking-[0.12em] text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
                 >
-                  {status === 'loading' ? 'Sending...' : 'Send message'}
+                  <span>
+                    {status === 'loading' ? 'Sending...' : 'Send message'}
+                  </span>
+                  {status !== 'loading' && <ArrowRight size={15} />}
                 </button>
-              </form>
-            </motion.div>
-          </div>
+              </div>
+            </form>
+          </motion.div>
         </div>
       </div>
     </section>

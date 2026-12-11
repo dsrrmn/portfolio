@@ -1,25 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Desir's Portfolio</title>
+    <link rel="icon" type="image/png" href="/icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <meta property="og:title" content="Desir's Portfolio" />
+    <meta property="og:description" content="ML, Computer Vision &amp; Full-Stack Developer" />
+    <meta property="og:image" content="https://desir.fun/meta.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://desir.fun" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Desir's Portfolio" />
+    <meta name="twitter:description" content="ML, Computer Vision &amp; Full-Stack Developer" />
+    <meta name="twitter:image" content="https://desir.fun/meta.png" />
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var prefersDark =
+            window.matchMedia &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var useDark = stored ? stored === 'dark' : prefersDark;
+          document.documentElement.classList.toggle('dark', useDark);
+        } catch (_) {}
+      })();
+    </script>
+  </head>
 
-  <!DOCTYPE html>
-  <html lang="en">
-    <head>
-      <meta charset="UTF-8" />
-      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-      <title>Desir's Portfolio</title>
-      <link rel="icon" type="image/png" href="/icon.png" />
-      <meta property="og:title" content="Desir's Portfolio" />
-      <meta property="og:description" content="ML, Computer Vision &amp; Full-Stack Developer" />
-      <meta property="og:image" content="https://desir.fun/meta.png" />
-      <meta property="og:type" content="website" />
-      <meta property="og:url" content="https://desir.fun" />
-      <meta name="twitter:card" content="summary_large_image" />
-      <meta name="twitter:title" content="Desir's Portfolio" />
-      <meta name="twitter:description" content="ML, Computer Vision &amp; Full-Stack Developer" />
-      <meta name="twitter:image" content="https://desir.fun/meta.png" />
-    </head>
-
-    <body>
-      <div id="root"></div>
-      <script type="module" src="/src/main.tsx"></script>
-    </body>
-  </html>
-  
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

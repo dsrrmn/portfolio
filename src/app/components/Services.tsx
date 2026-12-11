@@ -1,81 +1,109 @@
 import React from 'react';
-import { motion } from 'motion/react';
-import { Brain, Code } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
+import { MaskedReveal, VIEWPORT_CONFIG } from './EditorialReveal';
+
+const DISCIPLINES = [
+  {
+    index: '01',
+    title: 'AI Solutions',
+    summary: 'End-to-end training, computer vision pipelines, and production inference.',
+    items: [
+      'Custom model training',
+      'Computer vision systems',
+      'Automation and analytics',
+      'AI integration into existing products',
+    ],
+  },
+  {
+    index: '02',
+    title: 'Full Stack Development',
+    summary: 'Responsive web interfaces, service APIs, and scalable cloud delivery.',
+    items: [
+      'Web applications',
+      'Admin dashboards',
+      'REST APIs',
+      'Cloud deployment',
+    ],
+  },
+] as const;
 
 export function Services() {
-  const services = [
-    {
-      icon: Brain,
-      title: "AI Solutions",
-      color: "from-purple-600 to-purple-400",
-      items: [
-        "Custom model training",
-        "Computer vision systems",
-        "Automation and analytics",
-        "AI integration into existing products"
-      ]
-    },
-    {
-      icon: Code,
-      title: "Full Stack Development",
-      color: "from-pink-600 to-pink-400",
-      items: [
-        "Web applications",
-        "Admin dashboards",
-        "REST APIs",
-        "Cloud deployment"
-      ]
-    }
-  ];
+  const shouldReduceMotion = useReducedMotion();
 
   return (
-    <section className="py-24 bg-white" id="services">
-      <div className="container mx-auto px-6">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-16"
-        >
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
-            What I Build
-          </h2>
-          <p className="text-sm sm:text-base text-gray-600 max-w-2xl mx-auto px-4">
-            Specialized solutions from intelligent systems to full-stack applications
+    <section id="services" className="scroll-mt-24 border-b border-border bg-background">
+      <div className="max-w-7xl mx-auto border-x border-border px-6 sm:px-10 lg:px-12 py-20 md:py-28">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 md:mb-16">
+          <div>
+            <p className="font-mono text-xs uppercase tracking-[0.16em] text-primary mb-4">
+              03 / DISCIPLINES
+            </p>
+            <MaskedReveal>
+              <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-foreground">
+                What I Build
+              </h2>
+            </MaskedReveal>
+          </div>
+          <p className="text-sm sm:text-base text-muted-foreground max-w-md">
+            Specialized solutions from intelligent systems to full-stack
+            applications.
           </p>
-        </motion.div>
+        </div>
 
-        <div className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
-          {services.map((service, index) => (
-            <motion.div
-              key={index}
-              initial={{ opacity: 0, y: 30 }}
+        <div className="grid grid-cols-1 md:grid-cols-2 border border-border divide-y md:divide-y-0 md:divide-x divide-border">
+          {DISCIPLINES.map((discipline, idx) => (
+            <motion.article
+              key={discipline.index}
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: index * 0.2 }}
-              className="bg-white p-8 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100"
+              viewport={VIEWPORT_CONFIG}
+              transition={{
+                duration: 0.5,
+                delay: idx * 0.12,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              className="p-6 sm:p-10 bg-card flex flex-col justify-between"
             >
-              <div className={`w-16 h-16 bg-gradient-to-br ${service.color} rounded-2xl flex items-center justify-center mb-6`}>
-                <service.icon className="text-white" size={32} />
-              </div>
-              <h3 className="text-2xl font-bold mb-6">{service.title}</h3>
-              <ul className="space-y-3">
-                {service.items.map((item, itemIndex) => (
-                  <motion.li
-                    key={itemIndex}
-                    initial={{ opacity: 0, x: -20 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.3, delay: (index * 0.2) + (itemIndex * 0.1) }}
-                    className="flex items-start"
+              <div>
+                <div className="flex items-start justify-between border-b border-border pb-6 mb-6">
+                  <div>
+                    <span className="font-mono text-xs uppercase tracking-[0.14em] text-muted-foreground block mb-2">
+                      SPEC // {discipline.index}
+                    </span>
+                    <h3 className="font-display text-2xl sm:text-3xl font-bold text-foreground">
+                      {discipline.title}
+                    </h3>
+                  </div>
+                  <span
+                    aria-hidden="true"
+                    className="font-mono text-4xl sm:text-5xl font-medium text-muted-foreground leading-none"
                   >
-                    <span className="inline-block w-2 h-2 bg-gradient-to-r from-purple-600 to-pink-600 rounded-full mt-2 mr-3 flex-shrink-0"></span>
-                    <span className="text-gray-700">{item}</span>
-                  </motion.li>
+                    {discipline.index}
+                  </span>
+                </div>
+
+                <p className="text-sm sm:text-base text-muted-foreground mb-8">
+                  {discipline.summary}
+                </p>
+              </div>
+
+              <ul className="space-y-3 border-t border-border pt-6">
+                {discipline.items.map((item) => (
+                  <li
+                    key={item}
+                    className="flex items-start gap-3 text-sm sm:text-base text-foreground"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="font-mono text-primary font-medium mt-0.5 select-none"
+                    >
+                      →
+                    </span>
+                    <span>{item}</span>
+                  </li>
                 ))}
               </ul>
-            </motion.div>
+            </motion.article>
           ))}
         </div>
       </div>
